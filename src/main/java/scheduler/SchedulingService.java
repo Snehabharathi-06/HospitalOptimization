@@ -1,5 +1,7 @@
 package scheduler;
 
+import java.time.LocalTime;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,10 +45,28 @@ public class SchedulingService {
     /** Check 1: is the doctor working (not on leave, inside working hours, not in an unavailable period)? */
     public boolean isDoctorAvailable(Doctor doctor, LocalDateTime start, LocalDateTime end) {
         if (doctor.isOnLeave()) return false;
-        if (!start.toLocalDate().equals(end.toLocalDate())) return false;
-        if (start.toLocalTime().isBefore(doctor.getWorkStart())
-                || end.toLocalTime().isAfter(doctor.getWorkEnd())) {
-            return false;
+        boolean overnight = doctor.getWorkStart().isAfter(doctor.getWorkEnd());
+        if (!overnight) {
+            if (!start.toLocalDate().equals(end.toLocalDate())) return false;
+            if (start.toLocalTime().isBefore(doctor.getWorkStart())
+                    || end.toLocalTime().isAfter(doctor.getWorkEnd())) {
+                return false;
+            }
+        } else {
+            LocalTime sTime = start.toLocalTime();
+            LocalTime eTime = end.toLocalTime();
+            boolean startOk = !sTime.isBefore(doctor.getWorkStart()) || sTime.isBefore(doctor.getWorkEnd());
+            boolean endOk = !eTime.isAfter(doctor.getWorkEnd()) || eTime.isAfter(doctor.getWorkStart());
+            boolean spansMidnight = !start.toLocalDate().equals(end.toLocalDate());
+            if (spansMidnight) {
+                if (start.toLocalDate().plusDays(1).equals(end.toLocalDate())) {
+                    if (sTime.isBefore(doctor.getWorkStart()) || eTime.isAfter(doctor.getWorkEnd())) return false;
+                } else {
+                    return false;
+                }
+            } else if (!startOk || !endOk) {
+                return false;
+            }
         }
         for (TimeSlot off : doctor.getUnavailablePeriods()) {
             if (off.overlaps(start, end)) return false;
@@ -124,7 +144,10 @@ public class SchedulingService {
      */
     public LocalDateTime findEarliestSlot(Doctor doctor, Appointment a, LocalDateTime from) {
         LocalDateTime start = from;
-        LocalDateTime endOfWorkDay = start.toLocalDate().atTime(doctor.getWorkEnd());
+        boolean overnight = doctor.getWorkStart().isAfter(doctor.getWorkEnd());
+        LocalDateTime endOfWorkDay = (!overnight || start.toLocalTime().isBefore(doctor.getWorkEnd()))
+                ? start.toLocalDate().atTime(doctor.getWorkEnd())
+                : start.toLocalDate().plusDays(1).atTime(doctor.getWorkEnd());
 
         while (!start.plusMinutes(a.getDurationMinutes()).isAfter(endOfWorkDay)) {
             LocalDateTime end = start.plusMinutes(a.getDurationMinutes());

@@ -1,5 +1,12 @@
 package scheduler.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import scheduler.persistence.DoctorRepository;
+import scheduler.service.ResourceNotFoundException;
+
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +23,9 @@ import scheduler.service.DoctorService;
 @RestController
 @RequestMapping("/api/doctors")
 public class DoctorController {
+    @Autowired(required = false)
+    private DoctorRepository doctorRepository;
+
 
     private final DoctorService service;
 
@@ -44,5 +54,14 @@ public class DoctorController {
     public DoctorResponse update(@PathVariable int id, @RequestBody DoctorRequest request) {
         request.validateOrThrow();
         return service.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable int id) {
+        if (!doctorRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Doctor not found: " + id);
+        }
+        doctorRepository.deleteById(id);
     }
 }

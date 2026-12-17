@@ -22,8 +22,8 @@ public record DoctorRequest(String name, String specialization,
         FieldChecks.text(specialization, "specialization", 100, errors);
         FieldChecks.required(workStart, "workStart", errors);
         FieldChecks.required(workEnd, "workEnd", errors);
-        if (workStart != null && workEnd != null && !workStart.isBefore(workEnd)) {
-            errors.add("workStart must be before workEnd");
+        if (workStart != null && workEnd != null && workStart.equals(workEnd)) {
+            errors.add("workStart and workEnd cannot be identical");
         }
         if (unavailablePeriods != null) {
             for (int i = 0; i < unavailablePeriods.size(); i++) {
