@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Dr. Rao",
+    "specialization":  "Cardiology",
+    "unavailablePeriods":  [
+
+                           ],
+    "onLeave":  false,
+    "workStart":  "09:00",
+    "workEnd":  "13:00"
+}

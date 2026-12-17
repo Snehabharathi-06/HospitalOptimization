@@ -1,0 +1,8 @@
+{
+  "patientId": 101,
+  "specialization": "Cardiology",
+  "requestedTime": "2026-11-12T10:00:00",
+  "durationMinutes": 30,
+  "priority": "URGENT",
+  "waitingMinutes": 45
+}

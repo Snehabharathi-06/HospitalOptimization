@@ -1,0 +1,34 @@
+
+{
+  "appointments": [
+    {
+      "appointmentId": 1,
+      "patientId": 101,
+      "specialization": "Cardiology",
+      "requestedTime": "2026-10-20T10:00",
+      "durationMinutes": 30,
+      "priority": "ROUTINE",
+      "waitingMinutes": 120
+    },
+    {
+      "appointmentId": 2,
+      "patientId": 102,
+      "specialization": "Cardiology",
+      "requestedTime": "2026-10-20T10:00",
+      "durationMinutes": 30,
+      "priority": "EMERGENCY",
+      "waitingMinutes": 5
+    }
+  ],
+  "doctors": [
+    {
+      "doctorId": 1,
+      "name": "Dr. Rao",
+      "specialization": "Cardiology",
+      "workStart": "09:00",
+      "workEnd": "13:00",
+      "onLeave": false,
+      "unavailablePeriods": []
+    }
+  ]
+}
